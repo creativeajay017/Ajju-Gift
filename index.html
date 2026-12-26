@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>For Ajju Don</title>
+<meta name="claude:search" content="A hand-made style digital birthday gift. Unlock a gift box with a secret code, then read a letter, swipe memories, pull notes from a jar, take a quiz, claim coupons and make a wish. Deep red and marigold gold, with soft music.">
+<link href="https://fonts.googleapis.com/css2?family=Rozha+One&family=Kalam:wght@400;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one full-screen scene at a time, centred column. Single committed look: a red night. */
+:root{color-scheme:dark;--night:#1c0508;--wine:#4a0b14;--red:#c8202f;--gold:#f2b84b;--paper:#fbf0dc;--ink:#3a1014;
+--disp:"Rozha One",Georgia,serif;--hand:"Kalam","Comic Sans MS",cursive;--body:"Mukta",system-ui,sans-serif}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 20%,var(--wine),var(--night) 70%);color:var(--paper);font:17px/1.5 var(--body);overflow:hidden}
+canvas#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.scene{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;align-items:center;gap:16px;
+padding-block:calc(60px + env(safe-area-inset-top,0px)) calc(32px + env(safe-area-inset-bottom,0px));
+padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));
+opacity:0;visibility:hidden;transform:translateY(24px);transition:opacity .6s,transform .6s,visibility .6s;text-align:center}
+.scene.on{opacity:1;visibility:visible;transform:none}
+.scene>*{flex-shrink:0;max-width:420px}
+.scene>:first-child{margin-top:auto}.scene>:last-child{margin-bottom:auto}
+h1,h2{font-family:var(--disp);font-weight:400;margin:0;line-height:1.2;text-wrap:balance}
+h1{font-size:2.3rem}h2{font-size:1.8rem}p{margin:0}
+.soft{opacity:.8}.hand{font-family:var(--hand)}
+button,.btn{font:600 1rem var(--body);border:0;border-radius:999px;padding:12px 24px;background:var(--gold);color:var(--ink);cursor:pointer;touch-action:manipulation;text-decoration:none;display:inline-block}
+button.ghost,.btn.ghost{background:transparent;color:var(--paper);box-shadow:inset 0 0 0 1.5px var(--gold)}
+:focus-visible{outline:3px solid var(--paper);outline-offset:3px}
+.next{opacity:0;pointer-events:none;visibility:hidden;transition:.5s}.next.show{opacity:1;pointer-events:auto;visibility:visible}
+#music{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));right:max(12px,env(safe-area-inset-right,0px));z-index:10;padding:8px 14px;font-size:.85rem}
+
+/* gift */
+.stage{perspective:800px;width:220px;height:210px;position:relative}
+.box{position:absolute;left:50px;top:70px;width:120px;height:120px;transform-style:preserve-3d;transform:rotateX(-22deg) rotateY(-35deg)}
+.face{position:absolute;width:120px;height:120px;background:linear-gradient(var(--red),#8e101d)}
+.face::after,.lid i::after{content:"";position:absolute;left:50px;width:20px;top:0;bottom:0;background:var(--gold)}
+.f1{transform:translateZ(60px)}.f2{transform:rotateY(90deg) translateZ(60px);filter:brightness(.72)}
+.f3{transform:rotateY(-90deg) translateZ(60px);filter:brightness(.72)}.f4{transform:rotateY(180deg) translateZ(60px)}
+.f5{transform:rotateX(-90deg) translateZ(60px);background:#3a060c}.f5::after{display:none}
+.lid{position:absolute;left:0;top:0;width:120px;height:120px;transform-style:preserve-3d;transition:transform 1.3s cubic-bezier(.3,1.4,.5,1)}
+.lid i{position:absolute;width:132px;height:28px;left:-6px;top:-8px;background:#d92a39}
+.lid .a{transform:translateZ(66px)}.lid .b{transform:rotateY(90deg) translateZ(66px);filter:brightness(.75)}
+.lid .c{transform:rotateY(-90deg) translateZ(66px);filter:brightness(.75)}.lid .d{transform:rotateY(180deg) translateZ(66px)}
+.lid .t{width:132px;height:132px;top:-74px;transform:rotateX(90deg);background:#e0364a}
+.open .lid{transform:translate3d(30px,-130px,-40px) rotateX(35deg) rotateZ(28deg)}
+.beam{position:absolute;left:20px;right:20px;bottom:100px;height:200px;background:linear-gradient(to top,#ffe3a0ee,#ffe3a000);clip-path:polygon(32% 100%,68% 100%,100% 0,0 0);opacity:0;transition:opacity 1s .2s}
+.open .beam{opacity:.85}
+.tag{font-family:var(--hand);background:var(--paper);color:var(--ink);padding:4px 18px;border-radius:6px;transform:rotate(-3deg);font-size:1.3rem}
+.dots{display:flex;gap:14px;justify-content:center}.dots i{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--gold)}.dots i.f{background:var(--gold)}
+.pad{display:grid;grid-template-columns:repeat(3,68px);gap:10px}
+.pad button{height:52px;padding:0;background:#ffffff14;color:var(--paper);font-size:1.35rem}
+.shake{animation:shake .4s}@keyframes shake{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+
+/* letter */
+.env{width:260px;height:170px;position:relative;background:#e9cf9f;border-radius:8px;padding:0;box-shadow:0 14px 30px #0007}
+.env::before{content:"";position:absolute;inset:0;background:#d9b877;clip-path:polygon(0 0,50% 58%,100% 0);border-radius:8px}
+.seal{position:absolute;left:104px;top:70px;width:52px;height:52px;border-radius:50%;background:var(--red);color:var(--gold);display:grid;place-items:center;font:1.5rem var(--disp);box-shadow:0 3px 8px #0006}
+.paper{background:var(--paper) repeating-linear-gradient(transparent 0 29px,#c8202f22 29px 30px);color:var(--ink);border-radius:8px;padding:22px 20px;text-align:left;font-family:var(--hand);font-size:1.08rem;line-height:30px;white-space:pre-wrap;width:100%;box-shadow:0 14px 30px #0007;min-height:200px}
+
+/* lane */
+.lane{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;width:100%;min-width:0;scrollbar-width:none;padding-block:6px}
+.lane::-webkit-scrollbar{display:none}
+.mem{flex:0 0 100%;scroll-snap-align:center;background:var(--paper);color:var(--ink);border-radius:18px;padding:24px 18px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.mem svg{width:150px;height:120px;fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.mem h3{font:400 1.6rem var(--disp);margin:0}
+.row{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+
+/* jar */
+.jar{width:190px;height:230px;position:relative;background:none;padding:0;border-radius:0}
+.jar .glass{position:absolute;inset:30px 0 0;border:3px solid #fbf0dc99;border-radius:30px 30px 50px 50px;background:#ffffff12;overflow:hidden;transition:box-shadow .8s}
+.jar .cap{position:absolute;left:30px;right:30px;top:6px;height:28px;background:var(--gold);border-radius:6px}
+.glass b{position:absolute;width:42px;height:26px;border-radius:4px;background:var(--paper);transition:opacity .3s}
+.glass b:nth-child(odd){background:#f0a4a0}
+.jar.full .glass{box-shadow:0 0 45px var(--gold)}
+.note{background:var(--paper);color:var(--ink);font:1.15rem/1.6 var(--hand);border-radius:6px;padding:16px 18px;width:100%;min-height:100px;display:grid;place-items:center}
+.pop{animation:pop .5s}@keyframes pop{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+
+/* quiz + coupons */
+.opts{display:grid;gap:10px;width:100%}
+.opts button{background:#ffffff14;color:var(--paper);box-shadow:inset 0 0 0 1px #fbf0dc44;border-radius:14px}
+.opts button.ok{background:var(--gold);color:var(--ink)}.opts button.no{opacity:.4;text-decoration:line-through}
+.coupon{width:100%;position:relative;background:var(--paper);color:var(--ink);border-radius:14px;padding:16px;text-align:left;
+-webkit-mask:radial-gradient(circle 11px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 11px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat}
+.coupon{padding-inline:24px}
+.coupon strong{display:block;font:400 1.35rem var(--disp)}.coupon span{font-size:.92rem}
+.coupon em{position:absolute;right:18px;top:50%;transform:translateY(-50%) rotate(-12deg) scale(2);opacity:0;border:3px solid var(--red);color:var(--red);border-radius:8px;padding:2px 8px;font:700 1rem var(--hand);font-style:normal;transition:.35s}
+.coupon.got em{opacity:1;transform:translateY(-50%) rotate(-12deg) scale(1)}
+
+/* wish */
+input{width:100%;font:1.05rem var(--hand);padding:12px 16px;border-radius:12px;border:1.5px solid var(--gold);background:#0004;color:var(--paper);text-align:center}
+.cake{width:200px;height:190px;position:relative;background:none;padding:0;border-radius:0}
+.cake i{position:absolute}
+.tier{left:20px;bottom:0;width:160px;height:76px;background:linear-gradient(var(--paper) 0 18px,var(--red) 18px);border-radius:14px}
+.stick{left:94px;bottom:76px;width:12px;height:56px;background:repeating-linear-gradient(45deg,var(--gold) 0 7px,var(--paper) 7px 14px);border-radius:3px}
+.flame{left:87px;bottom:132px;width:26px;height:40px;background:radial-gradient(circle at 50% 70%,#fff6c4,#ffb02e 55%,#e5531f);border-radius:50% 50% 45% 45%/65% 65% 35% 35%;box-shadow:0 0 40px 14px #ffb02e66;animation:flick .5s infinite alternate}
+@keyframes flick{to{transform:scale(.9,1.08) rotate(3deg)}}
+.out .flame{animation:none;opacity:0;transform:translateY(-20px) scale(.2);transition:.5s}
+.lantern{position:fixed;left:calc(50% - 45px);bottom:-160px;width:90px;height:120px;border-radius:40% 40% 18% 18%;background:radial-gradient(circle at 50% 85%,#fff2b0,#ff9f2e 50%,#c8202f);box-shadow:0 0 50px 20px #ff9f2e66;z-index:4;pointer-events:none;opacity:0}
+.lantern.fly{animation:fly 7s ease-in forwards}
+@keyframes fly{0%{opacity:1;transform:none}100%{opacity:.9;transform:translate(40px,calc(-100vh - 100px)) scale(.25)}}
+
+/* finale */
+#sky{width:100%;max-width:420px;height:170px}
+.last{font:700 1.5rem/1.5 var(--hand);color:var(--gold);opacity:0;transition:opacity 1.5s}.last.show{opacity:1}
+@media (max-height:720px){#s0{gap:8px;padding-top:calc(48px + env(safe-area-inset-top,0px));padding-bottom:12px}#s0 h1{font-size:1.8rem}.stage{margin-block:-20px -6px;scale:.82}.tag{font-size:1.1rem}#lock{gap:8px!important}.pad{gap:6px}.pad button{height:42px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.lantern.fly{animation-duration:4s!important}}
+</style>
+
+<button id="music" class="ghost" aria-pressed="false">♪ Play</button>
+<canvas id="fx"></canvas>
+<div class="lantern" id="lantern"></div>
+
+<main>
+<section class="scene on" id="s0">
+  <h1 id="t0">A gift for Ajay</h1>
+  <div class="stage" id="stage">
+    <div class="beam"></div>
+    <div class="box">
+      <div class="face f1"></div><div class="face f2"></div><div class="face f3"></div><div class="face f4"></div><div class="face f5"></div>
+      <div class="lid"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i><i class="t"></i></div>
+    </div>
+  </div>
+  <div class="tag">For Ajju Don</div>
+  <div id="lock" style="display:grid;gap:14px;justify-items:center">
+    <p id="hint" class="soft" aria-live="polite">Enter the secret code. Hint: birthday date (DDMM)</p>
+    <div class="dots" id="dots"><i></i><i></i><i></i><i></i></div>
+    <div class="pad" id="pad"></div>
+  </div>
+  <button class="next">Open your letter</button>
+</section>
+
+<section class="scene" id="s1">
+  <h2>A letter for you</h2>
+  <button class="env" id="env" aria-label="Open the envelope"><span class="seal">A</span></button>
+  <p class="soft" id="envhint">Tap the seal</p>
+  <div class="paper" id="paper" hidden></div>
+  <button class="next">Walk down memory lane</button>
+</section>
+
+<section class="scene" id="s2">
+  <h2>Memory lane</h2>
+  <p class="soft">Swipe through</p>
+  <div class="lane" id="lane">
+    <article class="mem"><svg viewBox="0 0 150 120" aria-hidden="true"><path d="M20 80h110M32 80v28M118 80v28"/><circle cx="52" cy="35" r="13"/><circle cx="98" cy="35" r="13"/><path d="M52 50v28M98 50v28M52 60l20 10M98 60l-20 10"/></svg><h3>Sath bethna</h3><p>Just sitting together. It made the list.</p></article>
+    <article class="mem"><svg viewBox="0 0 150 120" aria-hidden="true"><path d="M20 112C60 90 40 70 80 60s30-30 50-48"/><circle cx="35" cy="45" r="10"/><path d="M35 56v24l-9 14M35 80l9 14"/><circle cx="62" cy="28" r="10"/><path d="M62 39v18"/></svg><h3>Sath me ghumna</h3><p>Going around together, you and me.</p></article>
+    <article class="mem"><svg viewBox="0 0 150 120" aria-hidden="true"><ellipse cx="75" cy="78" rx="55" ry="24"/><ellipse cx="75" cy="76" rx="32" ry="12"/><path d="M55 40c-8-10 8-14 0-26M75 42c-8-10 8-14 0-26M95 40c-8-10 8-14 0-26"/></svg><h3>Sath me khana</h3><p>Sharing food, the best kind of table.</p></article>
+  </div>
+  <div class="row"><button class="ghost" id="prev" aria-label="Previous memory">‹</button><span id="count">1 of 3</span><button class="ghost" id="fwd" aria-label="Next memory">›</button></div>
+  <p class="hand" id="lanesurprise" hidden>Three memories, one dosti ❤</p>
+  <button class="next">Open the memory jar</button>
+</section>
+
+<section class="scene" id="s3">
+  <h2>The memory jar</h2>
+  <p class="soft" id="jarcount">10 little reasons inside. Tap the jar.</p>
+  <button class="jar" id="jar" aria-label="Pull out a note"><span class="cap"></span><span class="glass" id="glass"></span></button>
+  <div class="note" id="note" aria-live="polite">Your first note is waiting</div>
+  <button class="next">Take the quiz</button>
+</section>
+
+<section class="scene" id="s4">
+  <h2>How well do you know us?</h2>
+  <p class="soft" id="qn"></p>
+  <p class="hand" id="q" style="font-size:1.3rem"></p>
+  <div class="opts" id="opts"></div>
+  <button class="next">See your coupons</button>
+</section>
+
+<section class="scene" id="s5">
+  <h2>Three coupons, all yours</h2>
+  <p class="soft">Tap to claim</p>
+  <button class="coupon" data-n="Chai treat"><strong>Chai treat</strong><span>On me. Bas bata dena.</span><em>CLAIMED</em></button>
+  <button class="coupon" data-n="A long call"><strong>A long call</strong><span>No cutting it short.</span><em>CLAIMED</em></button>
+  <button class="coupon" data-n="One favour"><strong>One favour</strong><span>Ask, and it's done.</span><em>CLAIMED</em></button>
+  <a class="btn" id="wa" target="_blank" rel="noopener" hidden>Send on WhatsApp</a>
+  <button class="ghost" id="copy" hidden>Copy message instead</button>
+  <p id="msg" class="soft" hidden style="user-select:all"></p>
+  <button class="next">Make a wish</button>
+</section>
+
+<section class="scene" id="s6">
+  <h2 id="wh">Make a wish</h2>
+  <p class="soft" id="wp">Think of it, or type it. It stays with you. Then tap the flame.</p>
+  <input id="wish" maxlength="60" placeholder="My wish (optional)" aria-label="Your wish">
+  <button class="cake" id="cake" aria-label="Blow out the candle"><i class="tier"></i><i class="stick"></i><i class="flame"></i></button>
+  <button class="next">One last surprise</button>
+</section>
+
+<section class="scene" id="s7">
+  <p class="soft">Happy 23rd birthday</p>
+  <canvas id="sky" role="img" aria-label="Stars spelling AJAY"></canvas>
+  <p class="last" id="last">“Tere liye to meri jaan bhi hajir hai.”</p>
+  <p class="hand">Your best friend,<br>Uska Khas</p>
+  <button class="ghost" id="again">Open the gift again</button>
+</section>
+</main>
+
+<script>
+// ===== EDIT HERE =====
+const CODE="1701";
+const WHATSAPP=""; // your number with country code, digits only, e.g. 91XXXXXXXXXX
+// =====================
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
+let cur=0;
+function go(n){cur=n;$$(".scene").forEach((s,i)=>{s.classList.toggle("on",i===n);if(i===n)s.scrollTop=0});if(n===7)constellation()}
+const done=i=>$$(".scene")[i].querySelector(".next").classList.add("show");
+$$(".next").forEach(b=>b.onclick=()=>go(cur+1));
+
+/* music: soft music box, made in the browser */
+let ac,master,timer,playing=false,step=0;
+const chords=[[60,64,67,71],[57,60,64,67],[53,57,60,64],[55,59,62,65]];
+function tone(m,t,d,v,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=440*2**((m-69)/12);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(master);o.start(t);o.stop(t+d)}
+function tick(){const c=chords[Math.floor(step/8)%4],t=ac.currentTime+.05;
+ if(step%8===0)c.slice(0,3).forEach(n=>tone(n-12,t,3.8,.035,"sine"));
+ tone(c[[0,2,1,3,2,1,3,2][step%8]]+12,t,1.4,.07,"triangle");step++}
+function setMusic(on){
+ if(on&&!ac){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;ac=new A();master=ac.createGain();master.gain.value=.8;master.connect(ac.destination)}
+ playing=on;clearInterval(timer);if(on){ac.resume();tick();timer=setInterval(tick,450)}else ac&&ac.suspend();
+ $("#music").textContent=on?"❚❚ Pause":"♪ Play";$("#music").setAttribute("aria-pressed",on)}
+$("#music").onclick=()=>setMusic(!playing);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&playing)setMusic(false)});
+
+/* confetti */
+const fx=$("#fx"),f=fx.getContext("2d");let bits=[],raf;
+function burst(x,y,n){if(still)return;fx.width=innerWidth;fx.height=innerHeight;
+ for(let i=0;i<n;i++)bits.push({x,y,vx:(Math.random()-.5)*11,vy:-Math.random()*13-2,r:Math.random()*6+3,a:Math.random()*6,c:["#f2b84b","#c8202f","#fbf0dc","#ff6b6b"][i%4]});
+ if(!raf)draw()}
+function draw(){f.clearRect(0,0,fx.width,fx.height);bits.forEach(p=>{p.vy+=.28;p.vx*=.98;p.x+=p.vx;p.y+=Math.min(p.vy,5);p.a+=.15;f.save();f.translate(p.x,p.y);f.rotate(p.a);f.fillStyle=p.c;f.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);f.restore()});
+ bits=bits.filter(p=>p.y<fx.height+20);raf=bits.length?requestAnimationFrame(draw):0}
+const burstAt=(el,n)=>{const r=el.getBoundingClientRect();burst(r.x+r.width/2,r.y+r.height/2,n)};
+
+/* 1 lock */
+let entry="",tries=0,unlocked=false;
+["1","2","3","4","5","6","7","8","9","","0","⌫"].forEach(k=>{const b=document.createElement(k?"button":"span");b.textContent=k;if(k){b.onclick=()=>press(k);if(k==="⌫")b.setAttribute("aria-label","Delete")}$("#pad").append(b)});
+function paint(){$$("#dots i").forEach((d,i)=>d.classList.toggle("f",i<entry.length))}
+function press(k){if(unlocked||entry.length>3&&k!=="⌫")return;if(!ac)setMusic(true);
+ entry=k==="⌫"?entry.slice(0,-1):entry+k;paint();
+ if(entry.length<4)return;
+ if(entry===CODE){unlocked=true;setTimeout(openGift,250)}
+ else{tries++;$("#lock").classList.add("shake");$("#hint").textContent=tries<3?"Not this one, Don. Hint: birthday date (DDMM)":"Day first, then month. Your own birthday!";
+  setTimeout(()=>{entry="";paint();$("#lock").classList.remove("shake")},450)}}
+addEventListener("keydown",e=>{if(cur===0&&/^\d$/.test(e.key))press(e.key);else if(cur===0&&e.key==="Backspace")press("⌫")});
+function openGift(){$("#stage").classList.add("open");$("#lock").hidden=true;$("#lock").style.display="none";$("#t0").textContent="Happy birthday, Ajju Don!";setTimeout(()=>{burstAt($("#stage"),160);done(0)},500)}
+
+/* 2 letter */
+const letter=`Dear Ajju Don,
+
+Happy birthday. 23, ha!
+
+I could hunt for big words, but what I hold on to is simple: sath bethna, sath me ghumna, sath me khana. And the thing I love most about you is your dosti.
+
+So here is a little shayari:
+
+No grand address, no map we need,
+a place to sit, a plate to share,
+a road to roam at our own speed,
+the best of it: my friend was there.
+The world has many things to do,
+none beat doing them with you.
+
+Yours,
+Uska Khas`;
+let typing;
+$("#env").onclick=()=>{burstAt($("#env"),40);$("#env").hidden=true;$("#envhint").textContent="Tap the letter to show it all";const p=$("#paper");p.hidden=false;p.classList.add("pop");let i=0;
+ const end=()=>{clearInterval(typing);p.textContent=letter;$("#envhint").hidden=true;done(1)};
+ typing=setInterval(()=>{p.textContent=letter.slice(0,++i);if(i>=letter.length)end()},still?1:32);p.onclick=end};
+
+/* 3 lane */
+const lane=$("#lane");let at=0;
+const slide=i=>{const c=lane.children[Math.max(0,Math.min(2,i))];lane.scrollTo({left:c.offsetLeft-lane.children[0].offsetLeft,behavior:"smooth"})};
+$("#prev").onclick=()=>slide(at-1);$("#fwd").onclick=()=>slide(at+1);
+lane.addEventListener("scroll",()=>{at=Math.round(lane.scrollLeft/(lane.clientWidth+14));$("#count").textContent=`${at+1} of 3`;
+ if(at===2&&$("#lanesurprise").hidden){$("#lanesurprise").hidden=false;$("#lanesurprise").classList.add("pop");burstAt(lane,50);done(2)}});
+
+/* 4 jar */
+const notes=["Your dosti. That's the thing I love most about you.","Because sitting together with you is a memory I keep.","Because going around together is better with you in it.","Because eating together made it to my top three.","Because you're my best friend.","Because there is only one Ajju Don.","Tere liye to meri jaan bhi hajir hai.","Because with you, even sath bethna counts.","Because sath me khana means sath me you.","Because today you turn 23, and I get to celebrate you."];
+notes[8]="Because a meal is nicer when it's sath me.";
+for(let i=0;i<10;i++){const b=document.createElement("b");b.style.cssText=`left:${[18,70,122,40,96,20,74,126,48,100][i]}px;bottom:${[10,6,12,40,42,70,74,70,104,102][i]}px;transform:rotate(${(i*47)%40-20}deg)`;$("#glass").append(b)}
+let pulled=0;
+$("#jar").onclick=()=>{const i=pulled%10,n=$("#note");n.textContent=notes[i];n.classList.remove("pop");void n.offsetWidth;n.classList.add("pop");
+ if(pulled<10)$("#glass").children[9-i].style.opacity=0;pulled++;
+ $("#jarcount").textContent=pulled<10?`Note ${pulled} of 10. Tap again.`:"All 10 found. Tap to read them again.";
+ if(pulled>=3)done(3);if(pulled===10){$("#jar").classList.add("full");burstAt($("#jar"),90)}};
+
+/* 5 quiz */
+const quiz=[["What do I call you?",["Ajju Boss","Ajju Don","Ajay Sir","Chhote Don"],1],
+["Which three are our memories?",["Gym, gaming, movies","Study, cricket, chai","Sath bethna, ghumna, khana","Sleeping, shopping, selfies"],2],
+["What do I love most about you?",["Your dosti","Your style","Your jokes","Your cooking"],0]];
+let qi=0,score=0,missed=false;
+function ask(){const [q,o,a]=quiz[qi];missed=false;$("#qn").textContent=`Question ${qi+1} of 3`;$("#q").textContent=q;$("#opts").innerHTML="";
+ o.forEach((t,i)=>{const b=document.createElement("button");b.textContent=t;b.onclick=()=>{
+  if(i!==a){missed=true;b.classList.add("no");b.disabled=true;return}
+  b.classList.add("ok");$$("#opts button").forEach(x=>x.disabled=true);if(!missed)score++;burstAt(b,30);
+  setTimeout(()=>{if(++qi<3)ask();else{$("#qn").textContent=`${score} of 3 on the first try`;$("#q").textContent=score===3?"Certified Ajju Don. Full marks! 👑":"Passed. Your dosti licence is still valid 😄";$("#opts").innerHTML="";burstAt($("#q"),100);done(4)}},900)};
+  $("#opts").append(b)})}
+ask();
+
+/* 6 coupons */
+$$(".coupon").forEach(c=>c.onclick=()=>{if(c.classList.contains("got"))return;c.classList.add("got");burstAt(c,30);
+ const list=$$(".coupon.got").map(x=>x.dataset.n).join(", ");const text=`Uska Khas, Ajju Don here. I'm claiming: ${list}. 🎁`;
+ $("#wa").href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(text)}`;$("#wa").hidden=false;$("#copy").hidden=false;$("#msg").textContent=text;done(5)});
+$("#copy").onclick=()=>{const show=()=>{$("#msg").hidden=false;getSelection().selectAllChildren($("#msg"))};
+ navigator.clipboard?navigator.clipboard.writeText($("#msg").textContent).then(()=>$("#copy").textContent="Copied",show):show()};
+
+/* 7 wish */
+let blown=false;
+$("#cake").onclick=()=>{if(blown)return;blown=true;$("#cake").classList.add("out");$("#wish").blur();
+ setTimeout(()=>{$("#lantern").classList.add("fly");$("#wh").textContent="Your wish is on its way";$("#wp").textContent="Watch it go.";$("#wish").hidden=true;stars(60)},700);
+ setTimeout(()=>done(6),3500)};
+function stars(n){for(let i=0;i<n;i++){const s=document.createElement("i");s.style.cssText=`position:absolute;left:${Math.random()*100}%;top:${Math.random()*100}%;width:3px;height:3px;border-radius:50%;background:#ffe9b0;pointer-events:none;animation:flick ${.6+Math.random()}s infinite alternate`;$("#s6").append(s)}}
+
+/* 8 constellation */
+let skyRaf;
+function constellation(){$("#lantern").classList.remove("fly");cancelAnimationFrame(skyRaf);const c=$("#sky"),W=c.clientWidth,H=170,d=Math.min(devicePixelRatio||1,2);c.width=W*d;c.height=H*d;const x=c.getContext("2d");x.scale(d,d);
+ const o=document.createElement("canvas");o.width=W;o.height=H;const q=o.getContext("2d");let size=130;q.font=`bold ${size}px sans-serif`;size=Math.min(size,size*(W-30)/q.measureText("AJAY").width);q.font=`bold ${size}px sans-serif`;q.textAlign="center";q.textBaseline="middle";q.fillText("AJAY",W/2,H/2);
+ const data=q.getImageData(0,0,W,H).data,pts=[];for(let j=3;j<H;j+=8)for(let i=3;i<W;i+=8)if(data[(j*W+i)*4+3]>128)pts.push({tx:i,ty:j,x:Math.random()*W,y:Math.random()*H,p:Math.random()*6});
+ const t0=performance.now();
+ (function frame(now){const k=still?1:Math.min(1,Math.max(0,(now-t0)/3000)),e=1-(1-k)**3;x.clearRect(0,0,W,H);
+  const P=pts.map(s=>[s.x+(s.tx-s.x)*e,s.y+(s.ty-s.y)*e]);
+  if(k>.8){x.strokeStyle=`rgba(242,184,75,${(k-.8)*2.5})`;x.beginPath();P.forEach((a,i)=>P.forEach((b,j)=>{if(j>i&&Math.hypot(a[0]-b[0],a[1]-b[1])<9){x.moveTo(...a);x.lineTo(...b)}}));x.stroke()}
+  x.fillStyle="#fff3cc";P.forEach((a,i)=>{x.beginPath();x.arc(a[0],a[1],1.8+Math.sin(now/300+pts[i].p)*.7,0,7);x.fill()});
+  if(k===1&&!$("#last").classList.contains("show")){$("#last").classList.add("show");burstAt(c,120)}
+  if(cur===7)skyRaf=requestAnimationFrame(frame)})(t0)}
+$("#again").onclick=()=>location.reload();
+</script>
+
+</body>
+</html>
